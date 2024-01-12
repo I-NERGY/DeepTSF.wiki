@@ -1,0 +1,1 @@
+For the DeepTSF OpenAPI specification, please navigate to the DeepTSF [Github pages](https://i-nergy.github.io/DeepTSF/)
