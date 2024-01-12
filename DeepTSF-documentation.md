@@ -315,7 +315,7 @@ This page enables a brief evaluation of the experiments’ results, by
 either their name or their id as illustrated below:
 
 <figure id="fig:experiment_forecasting">
-<img src="docs/figures/DeepTSF Experiment Tracking.png" style="width:15cm" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/Experimentation_Pipeline.png" style="width:15cm" />
 </figure>
 
 This page is mainly focused on users with limited modeling expertise and aims to offer them
