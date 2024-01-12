@@ -1,120 +1,15 @@
-[![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC_BY--NC_4.0-lightgrey.svg)](https://github.com/I-NERGY/DeepTSF/blob//License.txt)
-# DeepTSF
+# Forecasting workflow
 
-This is the repository for DeepTSF timeseries forecasting tool. The whitepaper for this project can be found in [1].
-
-## Installation
-
-To set up DeepTSF on your local system, you need clone the main branch of this repository:
-
-```git clone https://github.com/I-NERGY/DeepTSF.git```
-
-Alternatively you can use the dedicated Github release instead of cloning the main branch.
-
-After that you need to navigate to the root directory of DeepTSF:
-
-```cd /path/to/repo/of/DeepTSF```
-
-Το enable the communication of the client with the logging servers (MLflow, Minio, Postgres), a .env file is needed. 
-An example (.env.example) is provided, with default environment variables.
-
-After that, you can set up DeepTSF either using conda (CLI for data scientists) or Docker (full deployment).
-
-### Set up locally using Docker (Recommended)
-
-To set up locally using docker first go to DeepTSF's root directory and rename .env.example to .env. Then run the following command in DeepTSF's root directory:
-
-```docker-compose up```
-
-DeepTSF is up and running. Navigate to [http://localhost:3000](http://localhost:3000) and start your experiments!
-
-- Optional step for advanced users: 
-
-In a new terminal window, you can copy the timeseries file you desire to run into the container, 
-and then run the following to gain access to the container's file system:
-
-```docker cp <path_to_file> deeptsf-backend:/app```
-
-```docker exec -it deeptsf_backend bash```
-
-Now you are running bash in the main DeepTSF container! Choose the directory which best corresponds to your 
-problem, and switch to that: <br>
-- uc2 for general problems. The app will execute a national load forecasting
-  use case if from_database is set to true. So preferrably set from_database=False unless you create your own database connection.<br>
-- uc6 and uc7 are related to other use cases and are still under development.
-
-So run the following to set up your working environment:
-```cd uc2```
-
-```conda activate DeepTSF_env```
-
-```export MLFLOW_TRACKING_URI=https://localhost:5000```
-
-```export GIT_PYTHON_REFRESH=quiet```
-
-
-Then, you can execute any experiment you want. An example working command (also demonstrated in the whitepaper [1]), is shown below:
-
-```mlflow run --experiment-name example --entry-point exp_pipeline . -P series_csv=Italy.csv -P convert_to_local_tz=false -P day_first=false -P from_database=false -P multiple=false -P l_interpolation=false -P resolution=60 -P rmv_outliers=true -P country=IT -P year_range=2015-2022 -P cut_date_val=20200101 -P cut_date_test=20210101 -P test_end_date=20211231 -P scale=true -P darts_model=NBEATS -P hyperparams_entrypoint=NBEATS_example -P loss_function=mape -P opt_test=true -P grid_search=false -P n_trials=100 -P device=gpu -P ignore_previous_runs=t -P forecast_horizon=24 -P m_mase=24 -P analyze_with_shap=False --env-manager=local```
-
-Don't forget to change series_csv argument to match the file's location in the container 
-(if you followed the previous instructions it must be located in the parent directory).
-
-### Bare metal installation 
-
-This installation is only recommended for advanced users that require advanced
-pipeline parameterization and functionalities such as hyperparameter tuning.
-
-#### Set up mlflow tracking server
-
-To run DeepTSF on your system you first have to install the mlflow tracking and minio server.
-
-```git clone https://github.com/I-NERGY/mlflow-tracking-server.git```
-
-```cd mlflow-server```
-
-After that, you need to get the server to run
-
-```docker-compose up```
-
-The MLflow server and client may run on different computers. In this case, remember to change
-the addresses on the .env file.
-
-#### Set up the DeepTSF backend (CLI functionality) locally using conda.
-
-You can use conda.yaml to reproduce the conda environment manually. Simply 
-execute the following command which creates a new conda enviroment called
-DeepTSF_env:
-
-```cd /path/to/repo/of/DeepTSF```
-
-```conda env create -f conda.yaml```
-
-Then activate the new environment:
-
-```conda activate DeepTSF_env```
-
-Alternativelly to those 2 commands, you can reproduce the conda environment automatically,
-by runing any 'mlflow run' command *without* the option `--env-manager=local`. 
-This option however is not encouraged for every day use as it rebuilds the conda environment from scratch every time.
-
-Then, set the MLFLOW_TRACKING_URI to the uri of the mlflow tracking server (by default http://localhost:5000). 
-Please do not omit this step as this environment variable will not get inherited from the .env file. 
-
-```export MLFLOW_TRACKING_URI=https://localhost:5000```
-
-## Forecasting workflow
-
-As abovementioned, the main ML workflow comprises 4 consecutive steps,
+As above mentioned, the main ML workflow comprises 4 consecutive steps,
 as illustrated below. The executed
 experiments are logged to the MLflow tracking server and can be
 visualized by the user using the MLflow UI.
 
 <figure id="fig:Experimentation_Pipeline">
-<img src="docs/figures/Experimentation_Pipeline.png" style="width:80.0%" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
 </figure>
 
-### Data loading
+## Data loading
 
 DeepTSF can handle univariate, multivariate, and multiple time series,
 optionally including external variables (covariates). Firstly, the
@@ -128,7 +23,7 @@ the user respect the required schema. The files are saved on the MLflow
 tracking server so that they are available for the data pre-processing
 stage.
 
-### Data pre-processing
+## Data pre-processing
 
 Then, data pre-processing is performed. Specifically, for each component
 of each time series, outlier detection is optionally conducted by
@@ -139,7 +34,7 @@ missing values. Subsequently, missing data may be imputed by using a
 weighted average of historical data and linear interpolation as proposed
 by Peppanen et. al in \[2\].
 
-### Training and validation
+## Training and validation
 
 After the pre-processing stage, the data is scaled using min-max
 scaling, and is split into training, validation, and testing data sets.
@@ -161,7 +56,7 @@ each hyperparameter during optimization. In this context, a bar graph
 showing the aforementioned results is produced and stored as an artifact
 to MLflow.
 
-### Evaluation and explanation
+## Evaluation and explanation
 
 When model training is complete, evaluation is performed through
 backtesting on the testing data set. Specifically, for each time series
@@ -189,8 +84,8 @@ attribute. Finally, three force plot charts are produced, showing the
 exact value of its SHAP coefficients for a random sample. The above
 mentioned artifacts are accessible through the MLflow tracking UI.
 
-## Input format
-### Target series format 
+# Input format
+## Target series format 
 
 The format of the csv files DeepTSF can accept depends on the nature of the problem it is trying to solve. More specifically, in case of a single time series file, its format is:
 
@@ -240,7 +135,7 @@ The following example files (for the main time series tested by DeepTSF - covari
 - multivariate_sample_series.csv contains a multivariate time series
 - multiple_and_multivariate_sample_series.csv contains multiple and multivariate time series.
 
-### Covariate series format
+## Covariate series format
 In this section we are going to go into more detail about the format of the covariates that can be 
 provided to DeepTSF. 
 
@@ -263,31 +158,31 @@ Example files are provided for future covariates in the folder example_datasets.
 - future_covs_single.csv contains future covariates suitable for a single (with one or many components) timeseries
 - future_covs_multiple.csv contains future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
 
-## DeepTSF main graphical user interface (UI)
+# DeepTSF main graphical user interface (UI)
 The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to the above described CLI. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
 
-### Sign-In and homepage
+## Sign-In and homepage
 The Sign-In page has been developed to provide the capability of logging into the dashboard, as illustrated below:
 
 <figure id="fig:signin">
-<img src="docs/figures/DeepTSF Sign-In.png" style="width:7cm" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/DeepTSF%20Sign-In.png?raw=true" style="width:7cm" />
 </figure>
 
 After signing in, the homepage displays the main capabilities of the dashboard in head titles, as illustrated below:
 <figure id="fig:homepage">
-<img src="docs/figures/DeepTSF Homepage.png" style="width:15cm" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/DeepTSF%20Homepage.png?raw=true" style="width:15cm" />
 </figure>
 
 Visually, the homepage is separated in horizontal sections, one for each one of the UI’s main functionalities.
 
-### Codeless forecast
+## Codeless forecast
 
 This page enables the execution of an experiment, after uploading the
 desired dataset in csv format and configuring key parameters of the
 model pre-processing, training and model evaluation steps: 
 
 <figure id="fig:forecast">
-<img src="docs/figures/DeepTSF Forecast.png" style="width:15cm" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/DeepTSF%20Forecast.png?raw=true" style="width:15cm" />
 </figure>
 
 Note that the functionalities provided here are a subset of the operations allowed by the CLI. 
@@ -309,16 +204,10 @@ the button, an experiment with the entered configuration runs and the
 user is given the choice to navigate to the MLflow tracking UI to
 retrieve details about the execution.
 
-### Experiment tracking / evaluation
+## Experiment tracking / evaluation
 
 This page enables a brief evaluation of the experiments’ results, by
-either their name or their id as illustrated below:
-
-<figure id="fig:experiment_forecasting">
-<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/Experimentation_Pipeline.png" style="width:15cm" />
-</figure>
-
-This page is mainly focused on users with limited modeling expertise and aims to offer them
+either their name or their id. It is mainly focused on users with limited modeling expertise and aims to offer them
 a brief high-level overview of the results without visiting the
 dedicated MLflow UI. After specifying the main evaluation metric and a
 number of evaluation samples, the users can press the "DETAILS ON
@@ -328,11 +217,11 @@ clicking the "LOAD METRICS", two charts are displayed on the bottom of
 the page, as demonstrated below:
 
 <figure id="fig:metrics">
-<img src="docs/figures/metrics.png" style="width:15cm" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/metrics.png?raw=true" style="width:15cm" />
 </figure>
 
 <figure id="fig:actualvsforecast">
-<img src="docs/figures/forecastvsactual.png" style="width:15cm" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/forecastvsactual.png?raw=true" style="width:15cm" />
 </figure>
 
 The first chart presents the model evaluation metrics of the specified
@@ -341,14 +230,14 @@ actual and the forecasted load series. Note here that the actual vs
 forecast plot is only available for experiments / evaluation runs that
 exclusively contain univariate time series models.
 
-### System monitoring
+## System monitoring
 
 The system monitoring page presents a user interface that showcases
 real-time data pertaining to the overall memory, GPU, and CPU
 utilization of the deployed infrastructure, as illustrated below:
 
 <figure id="fig:system_monitoring">
-<img src="docs/figures/DeepTSF System Monitoring.png" style="width:15cm" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/DeepTSF%20System%20Monitoring.png?raw=true" style="width:15cm" />
 </figure>
 
 The displayed data are continually refreshed at a one-second interval. To prevent overloading
@@ -359,19 +248,19 @@ open, do not strain the backend. As a result, each section includes a
 "Refresh Live Feed" button, enabling users to re-engage with the live
 monitoring if desired.
 
-## DeepTSF CLI (advanced users)
+# DeepTSF CLI (advanced users)
 
 The DeepTSF CLI is a direct way of handling and triggering the workflow stages easily, automating the argument passing process and linking the execution of each script in a sequential order, passing the proper arguments from one to another. The stages of the pipeline, along with the MLflow parameters that are related to each one are presented below. Note here that this extensive documentation only refers to the CLI usage and not the DeepTSF UI whose functionalities are more limited. 
 
 <figure id="fig:Experimentation_pipeline">
-<img src="docs/figures/Experimentation_pipeline.png" style="width:15cm" />
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
 </figure>
 
-### Data loading
+## Data loading
 Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF supports csv files of the schema that is discussed in section File format. In this context, the connectors that enable data ingestion vary depending on the use case and the schema of the respective data source and shall be engineered by the DeepTSF user. We provide an example of this connector, which works with MongoDB (function load_data_to_csv in load_raw_data.py for each use case). After that, validation is performed to ensure that the files provided by the user respect the required schema. The files are saved on the MLflow tracking server so that they are available for the data pre-processing stage.
 
 
-#### Parameters of the pipeline
+### Parameters of the pipeline
 
 * ```from_database``` (default false), whether to read the dataset from the database (mongodb in our case), or from other sources. If this is true, it overrides all other options (series_csv, series_uri)
 
@@ -393,11 +282,11 @@ Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF 
 
 * ```multiple``` (default false), whether the file used to extract the main series uses multiple file format. If true, the user could use multiple and / or multivariate series. This applies to the main time series. Covariates can be multivariate, but the number of time series must be the same as the main time series. The only exception to this is if we have multiple time series and a single past or future covariate. In this case, we consider this series to be the covariate to all the main time series.
 
-### Data pre-processing
+## Data pre-processing
 
 For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. Subsequently, missing data may be imputed by using a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
 
-#### Imputation method
+### Imputation method
 This method imputes the timeseries using a weighted average of historical data
 and simple interpolation. The weights of each method are exponentially dependent on the distance to the nearest non-NaN value. More specifically, with increasing distance, the weight of simple interpolation decreases, and the weight of the historical data increases. The imputation result is calculated based on the following formulas:  
 
@@ -430,7 +319,7 @@ from dates which are also before cut_date_val.
 
  The parameters of the pipeline associated with this method are presented below, along with all parameters of data pre-processing:
 
-#### Parameters of the pipeline
+### Parameters of the pipeline
 * ```resolution``` (mandatory), the resolution that all datasets will use. If this is not the resolution of a time series, then it is resampled to use that resolution. In case of single timeseries, all preprocessing is done in this resolution. In other words resampling is done before processing. In case of multiple timeseries however, the resolution is inferred from load_raw_data. All preprocessing is done using the inferred resolution and then afterwards resampling is performed. 
 
 * ```year_range``` (default None), the years to use from the datasets (inclusive). All values outside of those dates will be dropped. If none, this has no effect on the series.
@@ -468,13 +357,13 @@ It is the weight that shows how quickly simple interpolation's weight decreases 
 
 * ```resampling_agg_method```(default averaging), Method to use for resampling. Choice between averaging, summation and downsampling
 
-### Training and validation
+## Training and validation
 
 After the pre-processing stage, the data is scaled using min-max scaling, and is split into training, validation, and testing data sets. Then, the training of the model begins using only the training data set. The currently supported models are N-BEATS , Transformer, NHiTS, temporal convolutional networks, (block) recurrent neural networks, temporal fusion transformers, LightGBM, random forest, and seasonal naive. The latter can serve as an effective baseline depending on the seasonality of the time series.
 
  Hyperparameter optimization can be also triggered using the Optuna library. DeepTSF supports both exhaustive and Tree-Structured Parzen Estimator-based (TPE-based) hyperparameter search. The first method tests all possible combinations of the tested hyperparameters, while the second one uses probabilistic methods to explore the combinations that result to optimal values of the user-defined loss function. Ultimately, a method based on functional analysis of variance (fANOVA) and random forests, is used to calculate the importance of each hyperparameter during optimization. It is important to note that all trials of optuna are saved locally. So, if the run of the tool is interrupted, the pipeline can be restarted with the same parameters, and optuna will resume from the last successful trial. 
 
- #### Providing the model's hyperparameters to DeepTSF
+### Providing the model's hyperparameters to DeepTSF
 
 The user can provide hyperparameters for the model they want to train using the YAML files config.yml if hyperparameter optimization is not performed, and config_opt.yml otherwise. More specifically, the entrypoint DeepTSF will try to find is set as a parameter of the pipeline (hyperparams_entrypoint), and that needs to also exist in the corresponding file. 
 
@@ -522,7 +411,7 @@ Finally, the user can set whether to scale or not the data by including the hype
 ```
 scale: ["list", "True", "False"]
 ``` 
-#### Parameters of the pipeline
+### Parameters of the pipeline
 
 * ```darts_model``` (mandatory), the base architecture of the model to be trained. The possible options are:
     * NBEATS
@@ -573,7 +462,7 @@ scale: ["list", "True", "False"]
 
 * ```grid_search``` (default false), whether to run an exhaustive grid search (if true) or use the tpe method in optuna.
 
-### Evaluation and explanation
+## Evaluation and explanation
 
 Evaluation is performed through backtesting on the testing data set. Specifically, for each time series given to the function, it consecutively forecasts time series blocks of length equal to the forecast horizon of the model from the beginning until the end of the test set. This operation takes place by default with a stride equal to forecast horizon but can be changed by the user. 
 
@@ -581,7 +470,7 @@ Then, evaluation metrics are calculated using the resulting forecasted time seri
 
 Additionally, it is possible to analyze the output of DL and DL models using SHapley Additive exPlanations. Each SHAP coefficient indicates how much the output of the model changes, given the current value of the corresponding feature. In DeepTSF's implementation, the lags after the start of each sample are considered as the features of each model. Following that, a beeswarm plot is produced. In addition, a minimal bar graph is produced showing the average of the absolute value of the SHAP coefficients for each attribute. Finally, three force plot charts are produced, showing the exact value of its SHAP coefficients for a random sample. The above mentioned artifacts are accessible through the MLflow tracking UI.
 
-#### Parameters of the pipeline
+### Parameters of the pipeline
 
 * ```forecast_horizon``` (mandatory) the number of timesteps that the model being evaluated is going to predict in each step of backtesting.
 
@@ -605,7 +494,7 @@ Additionally, it is possible to analyze the output of DL and DL models using SHa
 
 * ```num_samples``` (default 1), number of samples to use for evaluating/validating a probabilistic model's output
 
-## DeepTSF workflow orchestrator (Dagster)
+# DeepTSF workflow orchestrator (Dagster)
 Dagster acts as a workflow orchestration engine, where data processing and ML model training pipelines, are defined as jobs. Therefore, the execution of these jobs can be scheduled in fixed intervals, serving the needs of periodic training. This component interacts with the data source, extracting the data needed for the pipelines, as well as with the model registry, where the models are stored when training is completed. More specifically, the underlying workflow is wrapped within a Dagster job consisting of two ops. The first op includes the trigger mechanism, which is the same as the underlying mechanism of the CLI tool described earlier in this section, while the second op involves a post-execution step aimed at confirming that all previous MLflow runs have been properly logged in the MLflow server. The defined job can be executed with the same configuration options that CLI provides and demonstrated in section \ref{sec:3:CLI}. Configuration can be input by users through the Dagster web server's user interface. In addition, the defined job is accompanied by a schedule which enables the periodic execution of the pipeline in order to be in sync with the periodic update of the MongoDB loading the new smart meters data. Ultimately, Dagster provides a web user interface including, among others, information regarding the defined jobs and their runs, the defined schedules, the produced assets, as well as providing the ability to configure and execute these jobs. Note here that this component is still at an experimental stage and therefore has limited features.
 ### Usage example
 In this section, an illustrative example of the usage of the workflow
@@ -620,7 +509,7 @@ At first, to execute the pipeline, the user should navigate as follows:
       defined job as well as its schedule.
   
   <figure id="fig:dagster_job">
-  <img src="docs/figures/dagster_execution_locate_job.png" style="width:20cm" />
+  <img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/dagster_execution_locate_job.png?raw=true" style="width:20cm" />
   </figure>
   
   2.  Enable the schedule, if needed, by using the toggle button or by
@@ -631,7 +520,7 @@ At first, to execute the pipeline, the user should navigate as follows:
   4.  On the job’s page move to Launchpad tab.
 
   <figure id="fig:dagster_launch">
-  <img src="docs/figures/dagster_launchpad.png" style="width:20cm" />
+  <img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/dagster_launchpad.png?raw=true" style="width:20cm" />
   </figure>
     
   5.  Pass the appropriate configuration option and select "Launch Run".
@@ -643,13 +532,13 @@ To visualize the history of runs and their logs the user needs to:
     the different runs.
     
   <figure id="fig:dagster_runs_history">
-  <img src="docs/figures/dagster_runs_history.png" style="width:20cm" />
+  <img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/dagster_runs_history.png?raw=true" style="width:20cm" />
   </figure>
 
   2.  Use the "View Run" button to see the details of a specific run.
 
   <figure id="fig:dagster_logs">
-  <img src="docs/figures/dagster_logs.png" style="width:20cm" />
+  <img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/dagster_logs.png?raw=true" style="width:20cm" />
   </figure>
 
   3.  Inspect the logs of the execution.
@@ -663,7 +552,7 @@ application can have direct access to them, bypassing the uploading
 procedure. Also, the full range of hyperparameters can be given to the
 model as a JSON string.
 
-## Appendix: MLproject file example
+# Appendix: MLproject file example
 
 The MLproject file describes the way the ML pipeline is executed. It is
 in YAML format, and it defines the name of the MLflow project (in this
