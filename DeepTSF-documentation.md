@@ -30,9 +30,21 @@ of each time series, outlier detection is optionally conducted by
 removing values that differ more than an arbitrary number (defined by
 the user) of standard deviations from their monthly average, or that are
 zero in the case of a non-negative time series. Outliers are replaced by
-missing values. Subsequently, missing data may be imputed by using a
-weighted average of historical data and linear interpolation as proposed
-by Peppanen et. al in \[2\].
+missing values. Subsequently, missing data may be imputed by using a method
+from the following list:
+* **linear**: Simple linear interpolation, the values are treated as equally spaced ignoring the index.
+* **time**: Linear interpolation taking time index into account. Only supports daily resolution and higher.
+* **pad**: Use last non-nan value.
+* **nearest**: Use nearest non-nan value.
+* **polynomial**: Calls [scipy.interpolate.interp1d](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.interp1d.html). Also requires the user to specify order.
+* **spline**: Calls [scipy.interpolate.UnivariateSpline](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.UnivariateSpline.html). Also requires the user to specify order.
+* **peppanen**: Weighted average of historical data and linear interpolation as proposed by Peppanen et. al. \[2\]
+* **krogh**: Calls [scipy.interpolate.KroghInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.KroghInterpolator.html).
+* **piecewise_polynomial**: Calls [scipy.interpolate.PPoly](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PPoly.html).
+* **pchip**: Calls [scipy.interpolate.PchipInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PchipInterpolator.html).
+* **akima**: Calls [scipy.interpolate.Akima1DInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.Akima1DInterpolator.html).
+* **cubicspline**: Calls [scipy.interpolate.CubicSpline](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.CubicSpline.html).
+* **none**: No interpolation is applied.
 
 ## Training and validation
 
@@ -83,6 +95,27 @@ the average of the absolute value of the SHAP coefficients for each
 attribute. Finally, three force plot charts are produced, showing the
 exact value of its SHAP coefficients for a random sample. The above
 mentioned artifacts are accessible through the MLflow tracking UI.
+
+## All methods summarized
+
+In the table bellow, all methods supported for interpolation, outlier 
+detection, and prediction (models) are summarized:
+
+| Imputation Method    | Outlier Detection          | Prediction Method |
+|----------------------|----------------------------|-------------------|
+| Linear               | Variance from monthly mean | NBEATS            |
+| Time                 |                            | NHiTS             |
+| Pad                  |                            | Transformer       |
+| Nearest              |                            | RNN               |
+| Polynomial           |                            | TCN               |
+| Spline               |                            | BlockRNN          |
+| Peppanen             |                            | TFT               |
+| Krogh                |                            | ARIMA             |
+| Piecewise Polynomial |                            | LightGBM          |
+| PCHIP                |                            | RandomForest      |
+| Akima                |                            | Naive             |
+| Cubic Spline         |                            |                   |
+| None                 |                            |                   |
 
 # Input format
 ## Target series format 
