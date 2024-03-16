@@ -53,7 +53,7 @@ scaling, and is split into training, validation, and testing data sets.
 Then, the training of the model begins using only the training data set.
 The currently supported models are N-BEATS, Transformer , NHiTS,
 temporal convolutional networks, (block) recurrent neural networks,
-temporal fusion transformers, LightGBM, random forest, and seasonal
+temporal fusion transformers, LightGBM, ARIMA, random forest, and seasonal
 naive as from the documentation of Darts forecasting models. The latter
 can serve as an effective baseline depending on the seasonality of the
 time series. Hyperparameter optimization can be also triggered using the
@@ -317,7 +317,7 @@ Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF 
 
 ## Data pre-processing
 
-For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. Subsequently, missing data may be imputed by using a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
+For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. Subsequently, missing data may be imputed by using a multitude of imputation methods analyzed above. One of those methods (peppanen) is a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
 
 ### Imputation method
 This method imputes the timeseries using a weighted average of historical data
@@ -384,7 +384,9 @@ It is the weight that shows how quickly simple interpolation's weight decreases 
 
 * ```ydcutoff``` (default 30), argument of the imputation method. Historical data will only take into account dates that have at most ydcutoff distance from the current null value's yearday.
 
-* ```l_interpolation``` (default false), whether to only use linear interpolation, or use the imputation method described above
+* ```imputation_method``` (default "linear"), selects the imputation method to use. Available choices are 'linear', 'time', 'pad', 'nearest', 'polynomial', 'spline', 'peppanen', 'krogh', 'piecewise_polynomial', 'pchip', 'akima', 'cubicspline', and 'none'.
+
+* ```order (default "1")```, sets the order of the method. This is applicable only to polynomial and spline imputation methods.
 
 * ```rmv_outliers``` (default true), whether to remove outliers or not
 
@@ -392,7 +394,7 @@ It is the weight that shows how quickly simple interpolation's weight decreases 
 
 ## Training and validation
 
-After the pre-processing stage, the data is scaled using min-max scaling, and is split into training, validation, and testing data sets. Then, the training of the model begins using only the training data set. The currently supported models are N-BEATS , Transformer, NHiTS, temporal convolutional networks, (block) recurrent neural networks, temporal fusion transformers, LightGBM, random forest, and seasonal naive. The latter can serve as an effective baseline depending on the seasonality of the time series.
+After the pre-processing stage, the data is scaled using min-max scaling, and is split into training, validation, and testing data sets. Then, the training of the model begins using only the training data set. The currently supported models are N-BEATS , Transformer, NHiTS, temporal convolutional networks, (block) recurrent neural networks, temporal fusion transformers, LightGBM, ARIMA, random forest, and seasonal naive. The latter can serve as an effective baseline depending on the seasonality of the time series.
 
  Hyperparameter optimization can be also triggered using the Optuna library. DeepTSF supports both exhaustive and Tree-Structured Parzen Estimator-based (TPE-based) hyperparameter search. The first method tests all possible combinations of the tested hyperparameters, while the second one uses probabilistic methods to explore the combinations that result to optimal values of the user-defined loss function. Ultimately, a method based on functional analysis of variance (fANOVA) and random forests, is used to calculate the importance of each hyperparameter during optimization. It is important to note that all trials of optuna are saved locally. So, if the run of the tool is interrupted, the pipeline can be restarted with the same parameters, and optuna will resume from the last successful trial. 
 
@@ -457,6 +459,7 @@ scale: ["list", "True", "False"]
     * LightGBM
     * RandomForest
     * Naive
+    * ARIMA
 
 * ```hyperparams_entrypoint``` (mandatory), the entry point containing the desired hyperparameters for the selected model. The file that will be searched for the entrypoint will be config.yml if opt_test is false, and config_opt.yml otherwise. More info for the required file format above. This field can also be a string in a json-like format (smaller than 250 characters). More specifically, the examples described in the example section above, would be in the following format if given as strings:
     * "{parameter1: value1, parameter2: value2, ...}" if no parameters require hyperparameter tuning (opt_test=false)
@@ -494,6 +497,8 @@ scale: ["list", "True", "False"]
     - nrmse_mean
 
 * ```grid_search``` (default false), whether to run an exhaustive grid search (if true) or use the tpe method in optuna.
+
+* ```pv_ensemble``` (default false), determines whether to subtract PV production forecasts from the training series and add it again during testing or not. Only applicable to timeseries of UC6. 
 
 ## Evaluation and explanation
 
