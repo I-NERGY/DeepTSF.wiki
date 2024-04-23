@@ -344,9 +344,7 @@ Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF 
 
 For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. After this process is complete, a csv is produced showing the outliers that have been removed. Also, an interactive graph is made, showing the resulting time series, along with the outliers that were removed.
 
-<figure id="fig:removed_outliers_example">
-<img src="https://github.com/I-NERGY/DeepTSF/blob/final_additions_theo/docs/figures/removed_outliers_example.html?raw=true" style="width:15cm" />
-</figure>
+{% include_relative figures/removed_outliers_example.html %}
 
 Subsequently, missing data may be imputed by using a multitude of imputation methods analyzed above. One of those methods (peppanen) is a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
 
