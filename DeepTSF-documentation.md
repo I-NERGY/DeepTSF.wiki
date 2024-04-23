@@ -132,7 +132,7 @@ The format of the csv files DeepTSF can accept depends on the nature of the prob
 
 In this table, the Datetime column simply stores the dates and times of each observation, and the Value column stores the value that has been observed.
 
-If we are solving a multiple and / or multivariate time series problem, then we support 2 file formats: long and short. The file formats (along with example values) are shown below:
+If the user is solving a multiple and/or multivariate time series problem, then we support 2 file formats: long and short. The file formats (along with example values) are shown below:
 
 
 For long format:
@@ -151,20 +151,20 @@ For short format:
 The columns that can be present in the short format csv have the following meaning:
         - Index: Simply a monotonic integer range
         - Date: The Date each row is referring to
-        - ID: Each ID corresponds to a component of a timeseries in the file. 
-              This ID must be unique for each timeseries component in the file.
-        - Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the 
-              timeseries to which each component belongs. If Timeseries ID is not present, it is 
+        - ID: Each ID corresponds to a component of a time series in the file. 
+              This ID must be unique for each time series component in the file.
+        - Timeseries ID (Optional): Timeseries ID column is not compulsory and shows the 
+              time series to which each component belongs. If Timeseries ID is not present, it is 
               assumed that each component represents one separate series (the column is set to ID).
         - Time columns: Columns that store the Value of each component.
 
 The columns that can be present in the long format csv have the following meaning:
         - Index: Simply a monotonic integer range
         - Datetime: The Datetime each value is referring to
-        - ID: Each ID corresponds to a component of a timeseries in the file. 
-              This ID must be unique for each timeseries component in the file.
+        - ID: Each ID corresponds to a component of a time series in the file. 
+              This ID must be unique for each time series component in the file.
         - Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the 
-              timeseries to which each component belongs. If Timeseries ID is not present, it is 
+              time series to which each component belongs. If Timeseries ID is not present, it is 
               assumed that each component represents one separate series (the column is set to ID).
         - Value: The value of this component in a particular Datetime.
 
@@ -180,15 +180,16 @@ For non-multiple time series:
 - If the time series is a covariates time series, there must be only one column in the dataframe named arbitrarily
 
 For multiple timeseries:
-- Columns Date, ID, and the time columns exist in any order
-- Only the permitted column names exist in the dataframe (see Multiple timeseries file format bellow)
+- If the format of the file is short, columns Date, ID, and the time columns must exist in any order
+- If the format of the file is long, columns Datetime, ID, and Value must exist in any order
+- Only the permitted column names exist in the dataframe (see Multiple timeseries file format above)
 - All timeseries in the dataframe have the same number of components
 
 The following example files (for the main time series tested by DeepTSF - covariates are explained further bellow) are provided in the folder example_datasets:
 - single_sample_series.csv is a single time series
-- multiple_sample_series.csv contains multiple time series 
-- multivariate_sample_series.csv contains a multivariate time series
-- multiple_and_multivariate_sample_series.csv contains multiple and multivariate time series.
+- multiple_sample_series_long.csv and multiple_sample_series_short.csv contains the same multiple time series in both accepted formats.
+- multivariate_sample_series_long.csv and multivariate_sample_series_short.csv contains the same multivariate time series in both accepted formats.
+- multiple_and_multivariate_sample_series_long.csv and multiple_and_multivariate_sample_series_short.csv contains multiple and multivariate time series in both accepted formats.
 
 ## Covariate series format
 In this section we are going to go into more detail about the format of the covariates that can be 
@@ -199,7 +200,7 @@ time series (past or future, if present) must be equal to the number of time ser
 So, for example, if the user wishes to train a model with 5 time series (the number of components
 of each time series is irrelevant), then both the past and the future covariates must either not be used
 at all or be 5. The number of components of each time series used in the covariates can be anything the user
-wishes. The format that DeepTSF accepts is the same as for multiple time series. 
+wishes. The format that DeepTSF accepts is the same as for multiple time series (both long and short). 
 
 If the covariate time series provided by the user is one with a single component, then the user has the option to provide
 that in the single time series file format, and then DeepTSF will use this as a covariate for all the main time series provided by
@@ -210,8 +211,8 @@ at the end of each covariate time series provided by the user as extra component
 each time series' calendar. If the user does not provide extra future covariates, then the time covariates that are produced are multiple time series (the same number as the main time series).
 
 Example files are provided for future covariates in the folder example_datasets. For past covariates, the format is the same:
-- future_covs_single.csv contains future covariates suitable for a single (with one or many components) timeseries
-- future_covs_multiple.csv contains future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
+- future_covs_single_long.csv and future_covs_single_short.csv contain future covariates suitable for a single (with one or many components) time series
+- future_covs_multiple_long.csv and future_covs_multiple_short.csv contain future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
 
 # DeepTSF main graphical user interface (UI)
 The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to the above described CLI. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
@@ -337,12 +338,17 @@ Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF 
 
 * ```multiple``` (default false), whether the file used to extract the main series uses multiple file format. If true, the user could use multiple and / or multivariate series. This applies to the main time series. Covariates can be multivariate, but the number of time series must be the same as the main time series. The only exception to this is if we have multiple time series and a single past or future covariate. In this case, we consider this series to be the covariate to all the main time series.
 
+* ```format``` (default long), which file format to use. Only for multiple time series. 
+
 ## Data pre-processing
 
-For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. Subsequently, missing data may be imputed by using a multitude of imputation methods analyzed above. One of those methods (peppanen) is a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
+For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. After this process is complete, a csv is produced showing the outliers that have been removed. Also, an interactive graph is made, showing the resulting time series, along with the outliers that were removed.
+<EXAMPLE GRAPH HERE>
+
+Subsequently, missing data may be imputed by using a multitude of imputation methods analyzed above. One of those methods (peppanen) is a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
 
 ### Imputation method
-This method imputes the timeseries using a weighted average of historical data
+This method imputes the time series using a weighted average of historical data
 and simple interpolation. The weights of each method are exponentially dependent on the distance to the nearest non-NaN value. More specifically, with increasing distance, the weight of simple interpolation decreases, and the weight of the historical data increases. The imputation result is calculated based on the following formulas:  
 
 $w = e^{a d_i}$
@@ -372,10 +378,12 @@ $w = e^{a d_i}$
 * If $current$ is before cut_date_val, it is imputed using historical data
 from dates which are also before cut_date_val.
 
- The parameters of the pipeline associated with this method are presented below, along with all parameters of data pre-processing:
+Other implemented imputation methods are the ones supported by pandas. Arguments max_thr and min_non_nan_interval are supported for these also. After imputation is finished, a csv is produced with the imputed values, as well as an interactive graph that shows the resulting series, along with its values that are the result of imputation, and its values that have been deleted due to min_non_nan_interval.
+<EXAMPLE GRAPF HERE>
+The parameters of the pipeline associated with this method are presented below, along with all parameters of data pre-processing:
 
 ### Parameters of the pipeline
-* ```resolution``` (mandatory), the resolution that all datasets will use. If this is not the resolution of a time series, then it is resampled to use that resolution. In case of single timeseries, all preprocessing is done in this resolution. In other words resampling is done before processing. In case of multiple timeseries however, the resolution is inferred from load_raw_data. All preprocessing is done using the inferred resolution and then afterwards resampling is performed. 
+* ```resolution``` (mandatory), the resolution that all datasets will use. If this is not the resolution of a time series, then it is resampled to use that resolution. The resolution is inferred from load_raw_data. All preprocessing is done using the inferred resolution and then afterwards resampling is performed. The resolution format that is understood is (optionally) a number(<x>) followed by the string showing the time unit (seconds, minutes, hours and days). This means that the resolution parameter should be <x>s, <x>min, <x>h, or <x>d.
 
 * ```year_range``` (default None), the years to use from the datasets (inclusive). All values outside of those dates will be dropped. If none, this has no effect on the series.
 
@@ -520,15 +528,16 @@ scale: ["list", "True", "False"]
 
 * ```grid_search``` (default false), whether to run an exhaustive grid search (if true) or use the tpe method in optuna.
 
-* ```pv_ensemble``` (default false), determines whether to subtract PV production forecasts from the training series and add it again during testing or not. Only applicable to timeseries of UC6. 
+* ```pv_ensemble``` (default false), determines whether to subtract PV production forecasts from the training series and add it again during testing or not. Only applicable to time series of UC6. 
 
 ## Evaluation and explanation
 
 Evaluation is performed through backtesting on the testing data set. Specifically, for each time series given to the function, it consecutively forecasts time series blocks of length equal to the forecast horizon of the model from the beginning until the end of the test set. This operation takes place by default with a stride equal to forecast horizon but can be changed by the user. 
 
-Then, evaluation metrics are calculated using the resulting forecasted time series. The evaluation metrics that are supported are: mean absolute error (MAE), root mean squared error (RMSE), min-max and mean normalized mean squared error (NRMSE), mean absolute percentage error (MAPE), standardized mean absolute percentage error (sMAPE), and mean absolute scaled error (MASE). In the case of multiple time series, it is possible for all evaluation sub-series to be tested leading to an average value for each one of the metrics. In this case, DeepTSF stores the results for all time series. 
+Then, evaluation metrics are calculated using the resulting forecasted time series. The evaluation metrics that are supported are: mean absolute error (MAE), root mean squared error (RMSE), min-max and mean normalized mean squared error (NRMSE), mean absolute percentage error (MAPE), standardized mean absolute percentage error (sMAPE), and mean absolute scaled error (MASE). In the case of multiple time series, it is possible for all evaluation sub-series to be tested leading to an average value for each one of the metrics. In this case, DeepTSF stores the results for all time series. The evaluation results of each time series is stored in mlflow, along with an interactive diagram showing the prediction of each component of the target series, along with the ground truth values.
+<GRAPH OF PREDICTION>
 
-Additionally, it is possible to analyze the output of DL and DL models using SHapley Additive exPlanations. Each SHAP coefficient indicates how much the output of the model changes, given the current value of the corresponding feature. In DeepTSF's implementation, the lags after the start of each sample are considered as the features of each model. Following that, a beeswarm plot is produced. In addition, a minimal bar graph is produced showing the average of the absolute value of the SHAP coefficients for each attribute. Finally, three force plot charts are produced, showing the exact value of its SHAP coefficients for a random sample. The above mentioned artifacts are accessible through the MLflow tracking UI.
+Additionally, it is possible to analyze the output of ML and DL models using SHapley Additive exPlanations. Each SHAP coefficient indicates how much the output of the model changes, given the current value of the corresponding feature. In DeepTSF's implementation, the lags after the start of each sample are considered as the features of each model. Following that, a beeswarm plot is produced. In addition, a minimal bar graph is produced showing the average of the absolute value of the SHAP coefficients for each attribute. Finally, three force plot charts are produced, showing the exact value of its SHAP coefficients for a random sample. The above mentioned artifacts are accessible through the MLflow tracking UI.
 
 ### Parameters of the pipeline
 
@@ -646,9 +655,10 @@ entry_points:
       resolution: {type: str, default: None}
       from_database: {type: str, default: "false"}
       database_name: {type: str, default: "rdn_load_data"}
+      format: {type: str, default: "long"}
 
     command: |
-      python load_raw_data.py --series-csv {series_csv} --series-uri {series_uri} --day-first {day_first} --multiple {multiple} --resolution {resolution} --from-database {from_database} --database-name {database_name} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} 
+      python load_raw_data.py --series-csv {series_csv} --series-uri {series_uri} --day-first {day_first} --multiple {multiple} --resolution {resolution} --from-database {from_database} --database-name {database_name} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --format {format}
 
 
   etl:
@@ -682,8 +692,9 @@ entry_points:
       future_covs_csv: {type: str, default: None} 
       future_covs_uri: {type: str, default: None}
       resampling_agg_method: {type: str, default: "averaging"}
+      format: {type: str, default: "long"}
     command: |
-      python etl.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --day-first {day_first} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --multiple {multiple} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --convert-to-local-tz {convert_to_local_tz} --ts-used-id {ts_used_id} --infered-resolution-series {infered_resolution_series} --min-non-nan-interval {min_non_nan_interval} --cut-date-val {cut_date_val} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --infered-resolution-past {infered_resolution_past}  --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --infered-resolution-future {infered_resolution_future} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --resampling-agg-method {resampling_agg_method}
+      python etl.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --day-first {day_first} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --multiple {multiple} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --convert-to-local-tz {convert_to_local_tz} --ts-used-id {ts_used_id} --infered-resolution-series {infered_resolution_series} --min-non-nan-interval {min_non_nan_interval} --cut-date-val {cut_date_val} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --infered-resolution-past {infered_resolution_past}  --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --infered-resolution-future {infered_resolution_future} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --resampling-agg-method {resampling_agg_method} --format {format}
 
   train:
     parameters:
@@ -707,9 +718,10 @@ entry_points:
       day_first: {type: str, default: "true"}
       resolution: {type: str, default: None}
       pv_ensemble: {type: str, default: "false"}
+      format: {type: str, default: "long"}
 
     command: |
-      python ../training.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --training-dict {training_dict} --cut-date-val {cut_date_val} --num-workers {num_workers} --day-first {day_first} --resolution {resolution} --pv-ensemble {pv_ensemble}
+      python ../training.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --training-dict {training_dict} --cut-date-val {cut_date_val} --num-workers {num_workers} --day-first {day_first} --resolution {resolution} --pv-ensemble {pv_ensemble} --format {format}
 
   eval:
     parameters:
@@ -739,9 +751,10 @@ entry_points:
       m_mase: {type: str, default: "1"}
       num_samples: {type: str, default: "1"}
       pv_ensemble: {type: str, default: "false"}
+      format: {type: str, default: "long"}
 
     command: |
-      python ../evaluate_forecasts.py --mode {mode} --series-uri {series_uri} --future-covs-uri {future_covs_uri} --model-type {model_type} --past-covs-uri {past_covs_uri} --scaler-uri {scaler_uri} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --model-uri {model_uri} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --shap-input-length {shap_input_length} --shap-output-length {shap_output_length} --size {size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --cut-date-val {cut_date_val} --day-first {day_first} --resolution {resolution} --eval-method {eval_method} --evaluate-all-ts {evaluate_all_ts} --m-mase {m_mase} --num-samples {num_samples} --pv-ensemble {pv_ensemble}
+      python ../evaluate_forecasts.py --mode {mode} --series-uri {series_uri} --future-covs-uri {future_covs_uri} --model-type {model_type} --past-covs-uri {past_covs_uri} --scaler-uri {scaler_uri} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --model-uri {model_uri} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --shap-input-length {shap_input_length} --shap-output-length {shap_output_length} --size {size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --cut-date-val {cut_date_val} --day-first {day_first} --resolution {resolution} --eval-method {eval_method} --evaluate-all-ts {evaluate_all_ts} --m-mase {m_mase} --num-samples {num_samples} --pv-ensemble {pv_ensemble} --format {format}
 
 
   optuna_search:
@@ -776,11 +789,10 @@ entry_points:
       grid_search: {type: str, default: "false"}
       num_samples: {type: str, default: "1"}
       pv_ensemble: {type: str, default: "false"}
+      format: {type: str, default: "long"}
 
     command: |
-      python ../optuna_search.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --resolution {resolution} --year-range {year_range} --darts-model {darts_model} --hyperparams-entrypoint {hyperparams_entrypoint} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --device {device} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --num-workers {num_workers} --day-first {day_first} --eval-method {eval_method} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --grid-search {grid_search} --num-samples {num_samples} --pv-ensemble {pv_ensemble}
-
-
+      python ../optuna_search.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --resolution {resolution} --year-range {year_range} --darts-model {darts_model} --hyperparams-entrypoint {hyperparams_entrypoint} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --device {device} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --num-workers {num_workers} --day-first {day_first} --eval-method {eval_method} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --grid-search {grid_search} --num-samples {num_samples} --pv-ensemble {pv_ensemble} --format {format}
 
   exp_pipeline:
     parameters:
@@ -837,9 +849,10 @@ entry_points:
       num_samples: {type: str, default: "1"}
       resampling_agg_method: {type: str, default: "averaging"}
       pv_ensemble: {type: str, default: "false"}
+      format: {type: str, default: "long"}
 
     command: |
-      python ../experimentation_pipeline.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --ignore-previous-runs {ignore_previous_runs} --scale {scale} --scale-covs {scale_covs} --day-first {day_first} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --shap-data-size {shap_data_size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --opt-test {opt_test} --from-database {from_database} --database-name {database_name} --num-workers {num_workers} --eval-method {eval_method} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --convert-to-local-tz {convert_to_local_tz} --grid-search {grid_search} --shap-input-length {shap_input_length} --ts-used-id {ts_used_id} --m-mase {m_mase} --min-non-nan-interval {min_non_nan_interval} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --num-samples {num_samples} --resampling-agg-method {resampling_agg_method} --pv-ensemble {pv_ensemble}
+      python ../experimentation_pipeline.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --ignore-previous-runs {ignore_previous_runs} --scale {scale} --scale-covs {scale_covs} --day-first {day_first} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --shap-data-size {shap_data_size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --opt-test {opt_test} --from-database {from_database} --database-name {database_name} --num-workers {num_workers} --eval-method {eval_method} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --convert-to-local-tz {convert_to_local_tz} --grid-search {grid_search} --shap-input-length {shap_input_length} --ts-used-id {ts_used_id} --m-mase {m_mase} --min-non-nan-interval {min_non_nan_interval} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --num-samples {num_samples} --resampling-agg-method {resampling_agg_method} --pv-ensemble {pv_ensemble} --format {format}
 
 
   inference:
@@ -854,7 +867,6 @@ entry_points:
 
     command: |
       python ../inference.py --pyfunc-model-folder {pyfunc_model_folder} --forecast-horizon {forecast_horizon} --series-uri {series_uri} --past-covariates-uri {past_covariates_uri} --future-covariates-uri {future_covariates_uri} --roll-size {roll_size} --batch-size {batch_size}
-
 ```
 
 ## References
