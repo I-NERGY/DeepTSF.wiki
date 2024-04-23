@@ -149,24 +149,24 @@ For short format:
 ... | ... | ...  | ... | ... | ...
 
 The columns that can be present in the short format csv have the following meaning:
-        * Index: Simply a monotonic integer range
-        * Date: The Date each row is referring to
-        * ID: Each ID corresponds to a component of a time series in the file. 
+* Index: Simply a monotonic integer range
+* Date: The Date each row is referring to
+* ID: Each ID corresponds to a component of a time series in the file. 
               This ID must be unique for each time series component in the file.
-        * Timeseries ID (Optional): Timeseries ID column is not compulsory and shows the 
+* Timeseries ID (Optional): Timeseries ID column is not compulsory and shows the 
               time series to which each component belongs. If Timeseries ID is not present, it is 
               assumed that each component represents one separate series (the column is set to ID).
-        * Time columns: Columns that store the Value of each component.
+* Time columns: Columns that store the Value of each component.
 
 The columns that can be present in the long format csv have the following meaning:
-        * Index: Simply a monotonic integer range
-        * Datetime: The Datetime each value is referring to
-        * ID: Each ID corresponds to a component of a time series in the file. 
+* Index: Simply a monotonic integer range
+* Datetime: The Datetime each value is referring to
+* ID: Each ID corresponds to a component of a time series in the file. 
               This ID must be unique for each time series component in the file.
-        * Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the 
+* Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the 
               time series to which each component belongs. If Timeseries ID is not present, it is 
               assumed that each component represents one separate series (the column is set to ID).
-        * Value: The value of this component in a particular Datetime.
+* Value: The value of this component in a particular Datetime.
 
 The checks that are performed when validating a file are the following:
 
