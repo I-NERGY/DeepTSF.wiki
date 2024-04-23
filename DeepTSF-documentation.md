@@ -1,6 +1,6 @@
 # Forecasting workflow
 
-As above mentioned, the main ML workflow comprises 4 consecutive steps,
+The main ML workflow comprises 4 consecutive steps,
 as illustrated below. The executed
 experiments are logged to the MLflow tracking server and can be
 visualized by the user using the MLflow UI.
@@ -32,6 +32,7 @@ the user) of standard deviations from their monthly average, or that are
 zero in the case of a non-negative time series. Outliers are replaced by
 missing values. Subsequently, missing data may be imputed by using a method
 from the following list:
+
 * **linear**: Simple linear interpolation, the values are treated as equally spaced ignoring the index.
 * **time**: Linear interpolation taking time index into account. Only supports daily resolution and higher.
 * **pad**: Use last non-nan value.
@@ -85,7 +86,7 @@ absolute scaled error (MASE). In the case of multiple time series, it is
 possible for all evaluation sub-series to be tested leading to an
 average value for each one of the metrics. In this case, DeepTSF stores
 the results for all time series. Additionally, it is possible to analyze
-the output of DL and DL models using SHapley Additive exPlanations
+the output of Ml and DL models using SHapley Additive exPlanations
 \[5\]. Each SHAP coefficient indicates how much the output of the model
 changes, given the current value of the corresponding feature. In
 DeepTSF’s implementation, the lags after the start of each sample are
@@ -131,20 +132,41 @@ The format of the csv files DeepTSF can accept depends on the nature of the prob
 
 In this table, the Datetime column simply stores the dates and times of each observation, and the Value column stores the value that has been observed.
 
-If we are solving a multiple and / or multivariate time series problem, then the file format (along with example values) is:
+If we are solving a multiple and / or multivariate time series problem, then we support 2 file formats: long and short. The file formats (along with example values) are shown below:
 
+
+For long format:
+|Index |Datetime            | ID | Timeseries ID | Value |
+|-|-|-|-|-|
+|0     |2015-04-09 00:00:00 | PT | PT            | 5248  |
+|1     |2015-04-09 00:00:00 | ES | ES            | 25497 |
+
+For short format:
 |Index | Date | ID | Timeseries ID | 00:00:00 | ... |
 |-|-|-|-|-|-|
 0  | 2015-04-09  | PT  | PT | 5248 | ... |
 1  | 2015-04-09  | ES  | ES | 25497 | ...|
 ... | ... | ...  | ... | ... | ...
 
-The columns that can be present in the csv have the following meaning
-- Index: Simply a monotonic integer range
-- Date: The Date each row is referring to
-- ID: Each ID corresponds to a component of a time series in the file. This ID must be unique for each time series component in the file. If referring to country loads it can be the country code. In this case, this will be used to obtain the country holidays for the imputation function as well as the time covariates.
-- Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the time series to which each component belongs. If Timeseries ID is not present, it is assumed that each component represents one separate series (the column is set to ID).
-- Time columns: Columns that store the Value of each component. They must be consecutive and separated by resolution minutes. They should start at 00:00:00, and end at 24:00:00 - resolution
+The columns that can be present in the short format csv have the following meaning:
+        - Index: Simply a monotonic integer range
+        - Date: The Date each row is referring to
+        - ID: Each ID corresponds to a component of a timeseries in the file. 
+              This ID must be unique for each timeseries component in the file.
+        - Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the 
+              timeseries to which each component belongs. If Timeseries ID is not present, it is 
+              assumed that each component represents one separate series (the column is set to ID).
+        - Time columns: Columns that store the Value of each component.
+
+The columns that can be present in the long format csv have the following meaning:
+        - Index: Simply a monotonic integer range
+        - Datetime: The Datetime each value is referring to
+        - ID: Each ID corresponds to a component of a timeseries in the file. 
+              This ID must be unique for each timeseries component in the file.
+        - Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the 
+              timeseries to which each component belongs. If Timeseries ID is not present, it is 
+              assumed that each component represents one separate series (the column is set to ID).
+        - Value: The value of this component in a particular Datetime.
 
 The checks that are performed when validating a file are the following:
 
