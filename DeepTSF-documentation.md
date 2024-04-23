@@ -344,7 +344,9 @@ Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF 
 
 For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. After this process is complete, a csv is produced showing the outliers that have been removed. Also, an interactive graph is made, showing the resulting time series, along with the outliers that were removed.
 
-{% include_relative figures/removed_outliers_example.html %}
+<figure id="fig:removed_outliers_example">
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/outliers_detection_graph.png?raw=true" style="width:15cm" />
+</figure>
 
 Subsequently, missing data may be imputed by using a multitude of imputation methods analyzed above. One of those methods (peppanen) is a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
 
@@ -380,7 +382,11 @@ $w = e^{a d_i}$
 from dates which are also before cut_date_val.
 
 Other implemented imputation methods are the ones supported by pandas. Arguments max_thr and min_non_nan_interval are supported for these also. After imputation is finished, a csv is produced with the imputed values, as well as an interactive graph that shows the resulting series, along with its values that are the result of imputation, and its values that have been deleted due to min_non_nan_interval.
-<EXAMPLE GRAPF HERE>
+
+<figure id="fig:impute_graph_example">
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/impute_graph.png?raw=true" style="width:15cm" />
+</figure>
+
 The parameters of the pipeline associated with this method are presented below, along with all parameters of data pre-processing:
 
 ### Parameters of the pipeline
@@ -536,7 +542,10 @@ scale: ["list", "True", "False"]
 Evaluation is performed through backtesting on the testing data set. Specifically, for each time series given to the function, it consecutively forecasts time series blocks of length equal to the forecast horizon of the model from the beginning until the end of the test set. This operation takes place by default with a stride equal to forecast horizon but can be changed by the user. 
 
 Then, evaluation metrics are calculated using the resulting forecasted time series. The evaluation metrics that are supported are: mean absolute error (MAE), root mean squared error (RMSE), min-max and mean normalized mean squared error (NRMSE), mean absolute percentage error (MAPE), standardized mean absolute percentage error (sMAPE), and mean absolute scaled error (MASE). In the case of multiple time series, it is possible for all evaluation sub-series to be tested leading to an average value for each one of the metrics. In this case, DeepTSF stores the results for all time series. The evaluation results of each time series is stored in mlflow, along with an interactive diagram showing the prediction of each component of the target series, along with the ground truth values.
-<GRAPH OF PREDICTION>
+
+<figure id="fig:plot_final_graph">
+<img src="https://github.com/I-NERGY/DeepTSF/blob/master/docs/figures/plot_final_graph.png" style="width:15cm" />
+</figure>
 
 Additionally, it is possible to analyze the output of ML and DL models using SHapley Additive exPlanations. Each SHAP coefficient indicates how much the output of the model changes, given the current value of the corresponding feature. In DeepTSF's implementation, the lags after the start of each sample are considered as the features of each model. Following that, a beeswarm plot is produced. In addition, a minimal bar graph is produced showing the average of the absolute value of the SHAP coefficients for each attribute. Finally, three force plot charts are produced, showing the exact value of its SHAP coefficients for a random sample. The above mentioned artifacts are accessible through the MLflow tracking UI.
 
