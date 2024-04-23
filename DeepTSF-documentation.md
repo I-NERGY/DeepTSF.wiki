@@ -149,47 +149,47 @@ For short format:
 ... | ... | ...  | ... | ... | ...
 
 The columns that can be present in the short format csv have the following meaning:
-        - Index: Simply a monotonic integer range
-        - Date: The Date each row is referring to
-        - ID: Each ID corresponds to a component of a time series in the file. 
+        * Index: Simply a monotonic integer range
+        * Date: The Date each row is referring to
+        * ID: Each ID corresponds to a component of a time series in the file. 
               This ID must be unique for each time series component in the file.
-        - Timeseries ID (Optional): Timeseries ID column is not compulsory and shows the 
+        * Timeseries ID (Optional): Timeseries ID column is not compulsory and shows the 
               time series to which each component belongs. If Timeseries ID is not present, it is 
               assumed that each component represents one separate series (the column is set to ID).
-        - Time columns: Columns that store the Value of each component.
+        * Time columns: Columns that store the Value of each component.
 
 The columns that can be present in the long format csv have the following meaning:
-        - Index: Simply a monotonic integer range
-        - Datetime: The Datetime each value is referring to
-        - ID: Each ID corresponds to a component of a time series in the file. 
+        * Index: Simply a monotonic integer range
+        * Datetime: The Datetime each value is referring to
+        * ID: Each ID corresponds to a component of a time series in the file. 
               This ID must be unique for each time series component in the file.
-        - Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the 
+        * Timeseries ID (Optional): Timeseries ID column is not compulsory, and shows the 
               time series to which each component belongs. If Timeseries ID is not present, it is 
               assumed that each component represents one separate series (the column is set to ID).
-        - Value: The value of this component in a particular Datetime.
+        * Value: The value of this component in a particular Datetime.
 
 The checks that are performed when validating a file are the following:
 
 For all time series:
-- The dataframe can not be empty
-- All the dates must be sorted
+* The dataframe can not be empty
+* All the dates must be sorted
 
 For non-multiple time series:
-- Column "Datetime" must be used as an index
-- If the time series is the main dataset, "Value" must be the only other column in the dataframe
-- If the time series is a covariates time series, there must be only one column in the dataframe named arbitrarily
+* Column "Datetime" must be used as an index
+* If the time series is the main dataset, "Value" must be the only other column in the dataframe
+* If the time series is a covariates time series, there must be only one column in the dataframe named arbitrarily
 
 For multiple timeseries:
-- If the format of the file is short, columns Date, ID, and the time columns must exist in any order
-- If the format of the file is long, columns Datetime, ID, and Value must exist in any order
-- Only the permitted column names exist in the dataframe (see Multiple timeseries file format above)
-- All timeseries in the dataframe have the same number of components
+* If the format of the file is short, columns Date, ID, and the time columns must exist in any order
+* If the format of the file is long, columns Datetime, ID, and Value must exist in any order
+* Only the permitted column names exist in the dataframe (see Multiple timeseries file format above)
+* All timeseries in the dataframe have the same number of components
 
 The following example files (for the main time series tested by DeepTSF - covariates are explained further bellow) are provided in the folder example_datasets:
-- single_sample_series.csv is a single time series
-- multiple_sample_series_long.csv and multiple_sample_series_short.csv contains the same multiple time series in both accepted formats.
-- multivariate_sample_series_long.csv and multivariate_sample_series_short.csv contains the same multivariate time series in both accepted formats.
-- multiple_and_multivariate_sample_series_long.csv and multiple_and_multivariate_sample_series_short.csv contains multiple and multivariate time series in both accepted formats.
+* single_sample_series.csv is a single time series
+* multiple_sample_series_long.csv and multiple_sample_series_short.csv contains the same multiple time series in both accepted formats.
+* multivariate_sample_series_long.csv and multivariate_sample_series_short.csv contains the same multivariate time series in both accepted formats.
+* multiple_and_multivariate_sample_series_long.csv and multiple_and_multivariate_sample_series_short.csv contains multiple and multivariate time series in both accepted formats.
 
 ## Covariate series format
 In this section we are going to go into more detail about the format of the covariates that can be 
@@ -211,8 +211,8 @@ at the end of each covariate time series provided by the user as extra component
 each time series' calendar. If the user does not provide extra future covariates, then the time covariates that are produced are multiple time series (the same number as the main time series).
 
 Example files are provided for future covariates in the folder example_datasets. For past covariates, the format is the same:
-- future_covs_single_long.csv and future_covs_single_short.csv contain future covariates suitable for a single (with one or many components) time series
-- future_covs_multiple_long.csv and future_covs_multiple_short.csv contain future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
+* future_covs_single_long.csv and future_covs_single_short.csv contain future covariates suitable for a single (with one or many components) time series
+* future_covs_multiple_long.csv and future_covs_multiple_short.csv contain future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
 
 # DeepTSF main graphical user interface (UI)
 The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to the above described CLI. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
@@ -343,7 +343,10 @@ Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF 
 ## Data pre-processing
 
 For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. After this process is complete, a csv is produced showing the outliers that have been removed. Also, an interactive graph is made, showing the resulting time series, along with the outliers that were removed.
-<EXAMPLE GRAPH HERE>
+
+<figure id="fig:removed_outliers_example">
+<img src="https://github.com/I-NERGY/DeepTSF/blob/final_additions_theo/docs/figures/removed_outliers_example.html?raw=true" style="width:15cm" />
+</figure>
 
 Subsequently, missing data may be imputed by using a multitude of imputation methods analyzed above. One of those methods (peppanen) is a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
 
