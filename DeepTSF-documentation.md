@@ -140,6 +140,7 @@ For long format:
 |-|-|-|-|-|
 |0     |2015-04-09 00:00:00 | PT | PT            | 5248  |
 |1     |2015-04-09 00:00:00 | ES | ES            | 25497 |
+|... | ... | ...  | ... | ... |
 
 For short format:
 |Index | Date | ID | Timeseries ID | 00:00:00 | ... |
@@ -390,7 +391,7 @@ Other implemented imputation methods are the ones supported by pandas. Arguments
 The parameters of the pipeline associated with this method are presented below, along with all parameters of data pre-processing:
 
 ### Parameters of the pipeline
-* ```resolution``` (mandatory), the resolution that all datasets will use. If this is not the resolution of a time series, then it is resampled to use that resolution. The resolution is inferred from load_raw_data. All preprocessing is done using the inferred resolution and then afterwards resampling is performed. The resolution format that is understood is (optionally) a number(<x>) followed by the string showing the time unit (seconds, minutes, hours and days). This means that the resolution parameter should be <x>s, <x>min, <x>h, or <x>d.
+* ```resolution``` (mandatory), the resolution that all datasets will use. If this is not the resolution of a time series, then it is resampled to use that resolution. The resolution is inferred from load_raw_data. All preprocessing is done using the inferred resolution and then afterwards resampling is performed. The resolution format that is understood is (optionally) a number(x) followed by the string showing the time unit (seconds, minutes, hours and days). This means that the resolution parameter should be xs, xmin, xh, or xd. Maximum supported resolution is 1 second. 
 
 * ```year_range``` (default None), the years to use from the datasets (inclusive). All values outside of those dates will be dropped. If none, this has no effect on the series.
 
@@ -692,13 +693,13 @@ entry_points:
       rmv_outliers: {type: str, default: "true"}
       convert_to_local_tz: {type: str, default: "true"}
       ts_used_id: {type: str, default: None}
-      infered_resolution_series: {type: str, default: "15"}
+      infered_resolution_series: {type: str, default: "15min"}
       min_non_nan_interval: {type: str, default: "24"}
       cut_date_val: {type: str, default: None}
-      infered_resolution_past: {type: str, default: "15"} 
+      infered_resolution_past: {type: str, default: "15min"} 
       past_covs_csv: {type: str, default: None} 
       past_covs_uri: {type: str, default: None}
-      infered_resolution_future: {type: str, default: "15"} 
+      infered_resolution_future: {type: str, default: "15min"} 
       future_covs_csv: {type: str, default: None} 
       future_covs_uri: {type: str, default: None}
       resampling_agg_method: {type: str, default: "averaging"}
